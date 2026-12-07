@@ -59,15 +59,36 @@ padahal `curl` Anda tertahan — **jangan simpulkan relayer mati dari 302 saja.*
 Ukuran yang jujur ada di bagian Kursor: kalau `updated_at` bergerak tiap menit,
 relayer bekerja.
 
-### Penjadwal — **Vercel Cron** (dipakai sejak 2026-08-22)
+### Penjadwal — **cron-job.org** (sejak 2026-12-07; sebelumnya Vercel Cron)
 
-`vercel.json` di akar repo menjadwalkan `/api/relayer/tick` tiap menit:
+Tim Vercel turun ke **Hobby** selama fase testnet (pra-rilis) untuk menghemat
+biaya Pro. `/api/relayer/tick` karena itu **dikeluarkan dari `vercel.json`** —
+jadwal 1 menit menggagalkan build di Hobby. `vercel.json` kini hanya berisi
+`/api/pemeliharaan/purge` (harian, diizinkan Hobby).
+
+Pemicunya penjadwal luar, endpoint dan otorisasinya tidak berubah:
+
+| Isian cron-job.org | Nilai |
+|---|---|
+| URL | `https://ai.idmtoken.com/api/relayer/tick` |
+| Jadwal | Every 1 minute |
+| Metode | `POST` (GET juga dilayani) |
+| Header | `Authorization: Bearer <CRON_SECRET>` — nilai env yang sama di Vercel |
+| Timeout | Maksimal yang diizinkan; tick membatasi dirinya sendiri ~45–60 detik |
+
+Antrean aman bila penjadwal sempat mati: kursor swap hanya maju setelah voucher
+tersimpan, dan klaim misi yang tertunda dituntaskan tick berikutnya. Jeda tidak
+menghilangkan apa pun — hanya menunda.
+
+**Saat kembali ke Pro (go-live mainnet):** kembalikan entri di bawah ke
+`vercel.json`, deploy, lalu matikan job cron-job.org supaya tick tidak dipicu
+dua kali.
 
 ```json
-{ "crons": [{ "path": "/api/relayer/tick", "schedule": "* * * * *" }] }
+{ "path": "/api/relayer/tick", "schedule": "* * * * *" }
 ```
 
-Tiga hal yang perlu diketahui tentang jadwal ini:
+Catatan dari masa Vercel Cron (2026-08-22 s.d. 2026-12-07):
 
 - **Butuh paket Pro.** Hobby hanya mengizinkan sekali sehari, dan `vercel.json`
   dengan jadwal lebih rapat **menggagalkan build** — bukan diam-diam melambat.

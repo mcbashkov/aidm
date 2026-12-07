@@ -26,6 +26,9 @@ Diperbarui: **2026-10-23** · cabang `main`
 > dipindahkan ke tim Vercel **Pro** (jadwal 1 menit menggagalkan build di Hobby),
 > `vercel.json` menjadwalkan `/api/relayer/tick` tiap menit — **terbukti berputar
 > sendiri di produksi 2026-08-21 23:16 UTC**, kursor menyusul kepala rantai.
+> 🔁 **2026-12-07: tim Vercel turun ke Hobby selama testnet** — tick relayer
+> dikeluarkan dari `vercel.json` dan dipicu cron-job.org tiap menit (endpoint
+> sama). Kembali ke Vercel Cron saat naik Pro lagi; lihat `docs/RELAYER-SWAP.md`.
 > ✅ **UI Tukar (§9) SELESAI 2026-08-22** — lembar burn opBNB + panel voucher klaim
 > BSC, chain dirakit server (`/api/swap/config`) supaya klien tidak jatuh ke
 > mainnet. ✅ **Verifikasi source keenam kontrak SELESAI 2026-08-31** (§10) — BSC
